@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudDeploy - Task Manager</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 40px 15px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #0001;
+        }
+
+        h1 {
+            color: #2563eb;
+            text-align: center;
+        }
+
+        .form {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        .task {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            gap: 10px;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .delete {
+            background: #dc2626;
+        }
+
+        #status {
+            color: #16a34a;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>CloudDeploy</h1>
+
+    <p style="text-align:center">
+        Automated Cloud Deployment Platform
+    </p>
+
+    <p id="status">Checking server...</p>
+
+    <div class="form">
+        <input id="taskInput" placeholder="Enter your task">
+        <button onclick="addTask()">Add</button>
+    </div>
+
+    <h3>My Tasks</h3>
+
+    <div id="taskList"></div>
+
+</div>
+
+<script>
+
+async function checkHealth() {
+    try {
+        const response = await fetch("/health");
+        const data = await response.json();
+
+        document.getElementById("status").innerText =
+            "Server Status: " + data.status;
+
+    } catch (error) {
+        document.getElementById("status").innerText =
+            "Server unavailable";
+    }
+}
+
+async function loadTasks() {
+    const response = await fetch("/api/tasks");
+    const tasks = await response.json();
+
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach(task => {
+
+        const div = document.createElement("div");
+        div.className = "task";
+
+        const span = document.createElement("span");
+        span.textContent = task.title;
+
+        if (task.completed) {
+            span.classList.add("completed");
+        }
+
+        const completeBtn = document.createElement("button");
+        completeBtn.textContent =
+            task.completed ? "Undo" : "Complete";
+
+        completeBtn.onclick = () =>
+            updateTask(task.id, !task.completed);
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "delete";
+
+        deleteBtn.onclick = () => deleteTask(task.id);
+
+        div.append(span, completeBtn, deleteBtn);
+        list.appendChild(div);
+    });
+}
+
+async function addTask() {
+    const input = document.getElementById("taskInput");
+    const title = input.value.trim();
+
+    if (!title) {
+        alert("Please enter a task");
+        return;
+    }
+
+    const response = await fetch("/api/tasks", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ title })
+    });
+
+    if (response.ok) {
+        input.value = "";
+        loadTasks();
+    } else {
+        alert("Unable to add task");
+    }
+}
+
+async function updateTask(id, completed) {
+    await fetch(`/api/tasks/${id}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ completed })
+    });
+
+    loadTasks();
+}
+
+async function deleteTask(id) {
+    await fetch(`/api/tasks/${id}`, {
+        method: "DELETE"
+    });
+
+    loadTasks();
+}
+
+checkHealth();
+loadTasks();
+
+</script>
+
+</body>
+</html>
