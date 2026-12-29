@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -27,6 +28,15 @@ pipeline {
         stage('Build') {
             steps {
                 bat 'docker build -t clouddeploy:latest .'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                bat '''
+                    docker rm -f clouddeploy-jenkins 2>NUL
+                    docker run -d --name clouddeploy-jenkins -p 3001:3000 clouddeploy:latest
+                '''
             }
         }
     }
