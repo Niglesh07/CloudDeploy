@@ -35,6 +35,22 @@ pipeline {
                 ]) {
                     powershell '''
                         $ErrorActionPreference = "Stop"
+                        
+                      Write-Host "Fixing SSH private key permissions..."
+
+                      icacls "$env:SSH_KEY" /inheritance:r
+
+                     if ($LASTEXITCODE -ne 0) {
+                    throw "Failed to remove inherited key permissions"
+                        }
+
+                        icacls "$env:SSH_KEY" /grant:r "*S-1-5-18:F" "*S-1-5-32-544:F"
+
+                             if ($LASTEXITCODE -ne 0) {
+                             throw "Failed to set SSH key permissions"
+                           }
+
+                        Write-Host "SSH key permissions updated successfully"
 
                         Write-Host "Saving Docker image..."
 
