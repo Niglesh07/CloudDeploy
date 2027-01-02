@@ -1,6 +1,25 @@
 "use strict";
 
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
 const config = require("../config/env");
+
+function hasSharedCredentialsFile() {
+    if (process.env.AWS_SHARED_CREDENTIALS_FILE) {
+        return fs.existsSync(process.env.AWS_SHARED_CREDENTIALS_FILE);
+    }
+    const defaultPath = path.join(os.homedir(), ".aws", "credentials");
+    return fs.existsSync(defaultPath);
+}
+
+function hasAwsCredentials() {
+    return Boolean(
+        config.hasAwsEnvCredentials ||
+        config.useAwsIamRole ||
+        hasSharedCredentialsFile()
+    );
+}
 
 function hasAwsSdk() {
     try {
@@ -18,7 +37,7 @@ function hasAwsSdk() {
  * - Never fabricates live EC2 or CloudWatch metrics when not connected.
  */
 async function getAwsOverview(range = "3h") {
-    const credentialsConfigured = config.hasAwsEnvCredentials || config.useAwsIamRole;
+    const credentialsConfigured = hasAwsCredentials();
     const sdkInstalled = hasAwsSdk();
     const configured = Boolean(config.awsRegion && credentialsConfigured);
 
@@ -189,7 +208,7 @@ async function getAwsOverview(range = "3h") {
 }
 
 function getAwsStatusSummary() {
-    const credentialsConfigured = config.hasAwsEnvCredentials || config.useAwsIamRole;
+    const credentialsConfigured = hasAwsCredentials();
     const sdkInstalled = hasAwsSdk();
     const configured = Boolean(config.awsRegion && credentialsConfigured && sdkInstalled);
     return {

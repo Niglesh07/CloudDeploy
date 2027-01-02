@@ -23,6 +23,8 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@aws-sdk/client-cloudwatch": "^3.1200.0",
+    "@aws-sdk/client-ec2": "^3.1200.0",
     "express": "^5.2.1"
   },
   "devDependencies": {
