@@ -1,204 +1,81 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CloudDeploy - Task Manager</title>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            margin: 0;
-            padding: 40px 15px;
-        }
-
-        .container {
-            max-width: 600px;
-            margin: auto;
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px #0001;
-        }
-
-        h1 {
-            color: #2563eb;
-            text-align: center;
-        }
-
-        .form {
-            display: flex;
-            gap: 10px;
-        }
-
-        input {
-            flex: 1;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-        }
-
-        button {
-            padding: 10px 15px;
-            border: none;
-            border-radius: 6px;
-            background: #2563eb;
-            color: white;
-            cursor: pointer;
-        }
-
-        .task {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px;
-            border-bottom: 1px solid #eee;
-            gap: 10px;
-        }
-
-        .completed {
-            text-decoration: line-through;
-            color: gray;
-        }
-
-        .delete {
-            background: #dc2626;
-        }
-
-        #status {
-            color: #16a34a;
-            text-align: center;
-        }
-    </style>
+    <title>CloudDeploy — DevOps CI/CD Management Platform</title>
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/components.css">
 </head>
-
 <body>
+    <div class="app-shell">
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-<div class="container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+            <div class="sidebar-brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-name">CloudDeploy</span>
+                    <span class="brand-tag">DevOps Platform</span>
+                </div>
+            </div>
 
-    <h1>CloudDeploy</h1>
+            <nav class="sidebar-nav" id="sidebarNav"></nav>
 
-    <p style="text-align:center">
-        Automated Cloud Deployment Platform
-    </p>
+            <div class="sidebar-footer">
+                <span class="server-pill">
+                    <span class="status-dot" id="sidebarHealthDot"></span>
+                    <span id="sidebarHealthText">Checking…</span>
+                </span>
+                <span class="mono" id="sidebarVersion">v1.0.0</span>
+            </div>
+        </aside>
 
-    <p id="status">Checking server...</p>
+        <!-- Main Workspace -->
+        <div class="main-area">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <div class="search-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        <input id="globalSearchInput" type="search" placeholder="Search deployments, tasks, logs, or pages…" autocomplete="off">
+                    </div>
+                </div>
 
-    <div class="form">
-        <input id="taskInput" placeholder="Enter your task">
-        <button onclick="addTask()">Add</button>
+                <div class="topbar-actions">
+                    <button class="icon-btn" id="refreshBtn" type="button" title="Refresh active view" aria-label="Refresh active view">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                    </button>
+                    <button class="icon-btn" id="notificationsBtn" type="button" title="Notifications" aria-label="Notifications">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                        <span class="notif-dot" id="notifDot" hidden></span>
+                    </button>
+                    <button class="icon-btn" id="themeToggleBtn" type="button" title="Toggle dark/light theme" aria-label="Toggle theme"></button>
+                    <button class="icon-btn" id="settingsQuickBtn" type="button" title="Settings" aria-label="Settings">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                    </button>
+                    <button class="profile-chip" id="profileBtn" type="button" aria-label="Workspace profile">
+                        <span class="avatar">NS</span>
+                        <span class="profile-name">Niglesh S.</span>
+                    </button>
+                </div>
+            </header>
+
+            <main class="page-content" id="pageContent"></main>
+        </div>
     </div>
 
-    <h3>My Tasks</h3>
+    <div id="modalRoot"></div>
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-    <div id="taskList"></div>
-
-</div>
-
-<script>
-
-async function checkHealth() {
-    try {
-        const response = await fetch("/health");
-        const data = await response.json();
-
-        document.getElementById("status").innerText =
-            "Server Status: " + data.status;
-
-    } catch (error) {
-        document.getElementById("status").innerText =
-            "Server unavailable";
-    }
-}
-
-async function loadTasks() {
-    const response = await fetch("/api/tasks");
-    const tasks = await response.json();
-
-    const list = document.getElementById("taskList");
-    list.innerHTML = "";
-
-    tasks.forEach(task => {
-
-        const div = document.createElement("div");
-        div.className = "task";
-
-        const span = document.createElement("span");
-        span.textContent = task.title;
-
-        if (task.completed) {
-            span.classList.add("completed");
-        }
-
-        const completeBtn = document.createElement("button");
-        completeBtn.textContent =
-            task.completed ? "Undo" : "Complete";
-
-        completeBtn.onclick = () =>
-            updateTask(task.id, !task.completed);
-
-        const deleteBtn = document.createElement("button");
-        deleteBtn.textContent = "Delete";
-        deleteBtn.className = "delete";
-
-        deleteBtn.onclick = () => deleteTask(task.id);
-
-        div.append(span, completeBtn, deleteBtn);
-        list.appendChild(div);
-    });
-}
-
-async function addTask() {
-    const input = document.getElementById("taskInput");
-    const title = input.value.trim();
-
-    if (!title) {
-        alert("Please enter a task");
-        return;
-    }
-
-    const response = await fetch("/api/tasks", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ title })
-    });
-
-    if (response.ok) {
-        input.value = "";
-        loadTasks();
-    } else {
-        alert("Unable to add task");
-    }
-}
-
-async function updateTask(id, completed) {
-    await fetch(`/api/tasks/${id}`, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ completed })
-    });
-
-    loadTasks();
-}
-
-async function deleteTask(id) {
-    await fetch(`/api/tasks/${id}`, {
-        method: "DELETE"
-    });
-
-    loadTasks();
-}
-
-checkHealth();
-loadTasks();
-
-</script>
-
+    <script type="module" src="/js/app.js"></script>
 </body>
 </html>

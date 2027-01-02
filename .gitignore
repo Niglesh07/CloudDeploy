@@ -1,9 +1,13 @@
 # Dependencies
 node_modules/
 
-# Environment variables
+# Environment variables (never commit real secrets)
 .env
 .env.*
+!.env.example
+
+# Local development persistence
+data/
 
 # Logs
 *.log
@@ -18,3 +22,4 @@ Thumbs.db
 
 # Temporary files
 *.tmp
+*.tar
