@@ -93,9 +93,17 @@ function buildInvestigationSummary(entries) {
 
 async function queryLogs({ source = "all", level = "all", search = "", date = "", limit = 200 } = {}) {
     const entries = [];
+    const storedDeployments = store.getDeployments();
+    const hasDemoDeployments = storedDeployments.some(d => d.isDemo);
+    const deploymentsAvailability = hasDemoDeployments
+        ? { mode: "demo", message: "Deployment logs (includes demo records where labelled)" }
+        : storedDeployments.length > 0
+            ? { mode: "live", message: "Real deployment logs" }
+            : { mode: "not_configured", message: "No deployment logs recorded yet" };
+
     const sourceAvailability = {
         application: { mode: "live", message: "Real in-process Express request & server logs" },
-        deployments: { mode: "demo", message: "Deployment logs (includes demo records where labelled)" },
+        deployments: deploymentsAvailability,
         docker: { mode: "not_configured", message: "Docker socket unavailable" },
         jenkins: { mode: "not_configured", message: "Jenkins not configured" },
         nginx_access: { mode: "not_configured", message: "Nginx access log not found locally" },
@@ -179,18 +187,20 @@ async function queryLogs({ source = "all", level = "all", search = "", date = ""
         });
     }
 
-    if (source === "docker") {
+    if (source === "docker" || source === "all") {
         const containers = await docker.listContainers();
         if (containers.mode === "live" && containers.containers.length > 0) {
-            sourceAvailability.docker = { mode: "live", message: `Reading logs from ${containers.containers[0].name}` };
+            const target = containers.containers.find(c => c.status === "running") || containers.containers[0];
+            sourceAvailability.docker = { mode: "live", message: `Reading logs from ${target.name}` };
             try {
-                const cLogs = await docker.getContainerLogs(containers.containers[0].id, 100);
+                const tailCount = source === "all" ? 40 : 100;
+                const cLogs = await docker.getContainerLogs(target.id, tailCount);
                 cLogs.lines.forEach((msg, i) => {
                     entries.push({
                         id: `docker-${i}`,
                         timestamp: new Date().toISOString(),
                         source: "docker",
-                        component: containers.containers[0].name,
+                        component: target.name,
                         level: inferLevel(msg),
                         message: msg
                     });
